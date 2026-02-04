@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROTOCOLO: FUTURO 4.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .glitch-text {
+            position: relative;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        .scan-line {
+            width: 100%;
+            height: 2px;
+            background: rgba(6, 182, 212, 0.5);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 3s linear infinite;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+    <!-- Chosen Palette: Clean Future (Slate-50 background, Cyan-600 accents, Slate-900 text) -->
+    <!-- Application Structure Plan:
+         1. Hero/Warning: Immersive text intro to set the "Simulation" tone.
+         2. Radar Chart: Visualizes the 3 main learning goals (Skills) to show balance.
+         3. Guilds Grid: 4 Cards for team roles. Interaction: Click to highlight responsibilities.
+         4. Level Map: Tabbed interface for the 3 Blocks. Logic: Switching tabs updates the mission list dynamically.
+         5. XP System: Simple bar chart or visual gauge to explain grading criteria.
+         Rationale: Gamification requires clear feedback and progress tracking. This dashboard layout mimics a video game menu.
+    -->
+    <!-- Visualization & Content Choices:
+         - Radar Chart: Used for "Habilidades Maestras" because it fits the "RPG Stats" metaphor perfectly.
+         - Interactive Tabs: Used for the Syllabus (Levels) to prevent information overload and allow focused exploration of each block.
+         - CSS Animations: Used for the "Typing" effect to mimic a computer terminal startup.
+         - NO SVG/Mermaid: All icons are Unicode or CSS shapes. Charts are Canvas (Chart.js).
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">💠</span>
+                    <span class="font-mono font-bold text-lg tracking-tight text-slate-900">PROTOCOLO: <span class="text-cyan-600">FUTURO 4.0</span></span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="hidden md:flex items-center px-3 py-1 rounded-full bg-slate-100 border border-slate-200">
+                        <span class="w-2 h-2 rounded-full bg-green-500 mr-2 animate-pulse"></span>
+                        <span class="font-mono text-xs text-slate-600">SYSTEM: ONLINE</span>
+                    </div>
+                    <div class="font-mono text-sm text-slate-500">v.2030</div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow">
+        
+        <!-- SECTION 1: SYSTEM WARNING (Hero) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden relative">
+                <div class="scan-line"></div>
+                <div class="p-8 md:p-12">
+                    <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                        <div class="md:w-2/3">
+                            <h1 class="text-sm font-bold text-red-500 tracking-wider uppercase mb-2 font-mono flex items-center">
+                                <span class="text-xl mr-2">🛑</span> Advertencia de Inicio
+                            </h1>
+                            <div class="min-h-[120px]">
+                                <p id="typing-text" class="text-3xl md:text-5xl font-extrabold text-slate-900 leading-tight typing-cursor"></p>
+                            </div>
+                            <p class="mt-6 text-lg text-slate-600 max-w-2xl">
+                                Lo que aprenderás aquí no es para pasar un examen. Es para <strong class="text-cyan-700">sobrevivir y liderar</strong> en la década de 2030.
+                            </p>
+                            <button onclick="scrollToSection('mission-control')" class="mt-8 px-8 py-3 bg-slate-900 text-white font-mono rounded hover:bg-cyan-600 transition-colors duration-300 shadow-lg shadow-cyan-500/20">
+                                INICIAR SIMULACIÓN_
+                            </button>
+                        </div>
+                        <!-- Decorative Data Block -->
+                        <div class="md:w-1/3 w-full bg-slate-50 rounded-lg p-6 border border-slate-100 font-mono text-xs text-slate-500">
+                            <div class="flex justify-between border-b border-slate-200 pb-2 mb-2">
+                                <span>TARGET:</span>
+                                <span class="text-slate-900">ESTUDIANTE</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-200 pb-2 mb-2">
+                                <span>DURATION:</span>
+                                <span class="text-slate-900">5 MESES</span>
+                            </div>
+                            <div class="flex justify-between border-b border-slate-200 pb-2 mb-2">
+                                <span>MODE:</span>
+                                <span class="text-slate-900">SURVIVAL</span>
+                            </div>
+                            <div class="space-y-1 mt-4">
+                                <div class="w-full bg-slate-200 h-1 rounded overflow-hidden">
+                                    <div class="bg-cyan-500 h-full w-2/3"></div>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>LOADING ASSETS...</span>
+                                    <span>67%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: MISSION CONTROL (Skills Radar) -->
+        <section id="mission-control" class="bg-slate-50 py-16 border-y border-slate-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                    
+                    <!-- Text Content -->
+                    <div>
+                        <h2 class="text-3xl font-bold text-slate-900 mb-6 flex items-center">
+                            <span class="bg-cyan-100 text-cyan-700 p-2 rounded mr-3 text-xl">🎮</span>
+                            Tu Misión Principal
+                        </h2>
+                        <p class="text-slate-600 mb-6 text-lg">
+                            El mundo analógico está colapsando. Tu objetivo es dominar las <strong class="text-slate-900">3 Habilidades Maestras</strong> para navegar la nueva era.
+                        </p>
+                        
+                        <div class="space-y-4">
+                            <div class="flex items-start p-4 bg-white rounded-lg shadow-sm border border-slate-100 transition-all hover:border-cyan-300 cursor-default">
+                                <div class="text-2xl mr-4">❤️</div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Empatía Digital</h3>
+                                    <p class="text-sm text-slate-500">Diseñar para todos (Accesibilidad Web).</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start p-4 bg-white rounded-lg shadow-sm border border-slate-100 transition-all hover:border-cyan-300 cursor-default">
+                                <div class="text-2xl mr-4">🤖</div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Adaptabilidad 4.0</h3>
+                                    <p class="text-sm text-slate-500">Entender la revolución de las máquinas.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start p-4 bg-white rounded-lg shadow-sm border border-slate-100 transition-all hover:border-cyan-300 cursor-default">
+                                <div class="text-2xl mr-4">🏙️</div>
+                                <div>
+                                    <h3 class="font-bold text-slate-900">Ciudadanía Inteligente</h3>
+                                    <p class="text-sm text-slate-500">Hackear y mejorar tu entorno (Smart Cities).</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Radar Chart -->
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="chart-container">
+                            <canvas id="skillsChart"></canvas>
+                        </div>
+                        <p class="text-center text-xs font-mono text-slate-400 mt-4">ANÁLISIS DE COMPETENCIAS REQUERIDAS</p>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: LOS GREMIOS (Roles) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="text-center mb-12">
+                <span class="text-cyan-600 font-mono font-bold tracking-wider uppercase">Equipos de Trabajo</span>
+                <h2 class="text-3xl font-bold text-slate-900 mt-2">🛡️ Los Gremios</h2>
+                <p class="text-slate-600 mt-4 max-w-2xl mx-auto">
+                    Los "Llaneros solitarios" no sobreviven. Formarán <strong>Células de 4 especialistas</strong>. Elijan sabiamente su rol.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Role 1 -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 card-hover transition-all duration-300 group">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center text-2xl mb-4 group-hover:bg-purple-600 group-hover:text-white transition-colors">
+                        👁️
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900 mb-2">El Visionario</h3>
+                    <p class="text-sm text-slate-500 mb-4 font-mono">Líder / Estratega</p>
+                    <p class="text-sm text-slate-600">Define el rumbo, coordina los tiempos y asegura que la célula cumpla la misión.</p>
+                </div>
+
+                <!-- Role 2 -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 card-hover transition-all duration-300 group">
+                    <div class="w-12 h-12 bg-pink-100 rounded-lg flex items-center justify-center text-2xl mb-4 group-hover:bg-pink-600 group-hover:text-white transition-colors">
+                        🎨
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900 mb-2">El Creador</h3>
+                    <p class="text-sm text-slate-500 mb-4 font-mono">Diseño / Creatividad</p>
+                    <p class="text-sm text-slate-600">Transforma ideas aburridas en experiencias visuales impactantes.</p>
+                </div>
+
+                <!-- Role 3 -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 card-hover transition-all duration-300 group">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-2xl mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        ⚙️
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900 mb-2">El Técnico</h3>
+                    <p class="text-sm text-slate-500 mb-4 font-mono">Datos / Investigación</p>
+                    <p class="text-sm text-slate-600">Busca la verdad en los datos, verifica fuentes y domina las herramientas.</p>
+                </div>
+
+                <!-- Role 4 -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 card-hover transition-all duration-300 group">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center text-2xl mb-4 group-hover:bg-green-600 group-hover:text-white transition-colors">
+                        🗣️
+                    </div>
+                    <h3 class="font-bold text-lg text-slate-900 mb-2">El Comunicador</h3>
+                    <p class="text-sm text-slate-500 mb-4 font-mono">Oratoria / Redacción</p>
+                    <p class="text-sm text-slate-600">La voz del equipo. Traduce lo complejo a lo simple y convence a la audiencia.</p>
+                </div>
+            </div>
+
+            <div class="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg flex items-center justify-center">
+                <span class="mr-2">⚠️</span>
+                <p class="text-sm text-yellow-800 font-medium">Regla de oro: Si una célula falla, todos pierden XP. Si triunfa, todos suben de nivel.</p>
+            </div>
+        </section>
+
+        <!-- SECTION 4: MAPA DE NAVEGACIÓN (Levels) -->
+        <section class="bg-slate-900 text-white py-16">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-10">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white flex items-center">
+                            <span class="text-cyan-400 mr-3">🗺️</span> Mapa de Navegación
+                        </h2>
+                        <p class="text-slate-400 mt-2">Selecciona un nivel para desencriptar las misiones.</p>
+                    </div>
+                    <!-- Level Selectors -->
+                    <div class="flex space-x-2 mt-4 md:mt-0 bg-slate-800 p-1 rounded-lg">
+                        <button onclick="setLevel(1)" id="btn-lvl-1" class="px-4 py-2 rounded text-sm font-bold transition-all bg-cyan-600 text-white shadow-lg shadow-cyan-500/50">NIVEL 1</button>
+                        <button onclick="setLevel(2)" id="btn-lvl-2" class="px-4 py-2 rounded text-sm font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-700">NIVEL 2</button>
+                        <button onclick="setLevel(3)" id="btn-lvl-3" class="px-4 py-2 rounded text-sm font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-700">NIVEL 3</button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Level Content -->
+                <div id="level-container" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Populated by JS -->
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 5: XP SYSTEM (Grading) -->
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+            <div class="bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+                <div class="p-8 md:p-12">
+                    <div class="text-center mb-10">
+                        <h2 class="text-3xl font-bold text-slate-900">🏆 Sistema de Recompensas</h2>
+                        <p class="text-slate-600 mt-2">Aquí no hay calificaciones, hay <strong>Niveles de Competencia</strong>.</p>
+                    </div>
+
+                    <div class="relative pt-10 pb-6 px-4">
+                        <!-- Progress Bar Background -->
+                        <div class="h-4 bg-slate-100 rounded-full w-full overflow-hidden">
+                            <div class="h-full bg-gradient-to-r from-slate-400 via-cyan-400 to-fuchsia-500 w-full"></div>
+                        </div>
+
+                        <!-- Markers -->
+                        <div class="absolute top-0 w-full flex justify-between px-4 text-center transform -translate-x-1/2 left-1/2" style="width: 100%;">
+                            
+                            <!-- Novato -->
+                            <div class="flex flex-col items-center" style="width: 30%;">
+                                <div class="mb-2 px-3 py-1 bg-slate-200 rounded text-slate-700 font-bold text-xs">NOVATO (60)</div>
+                                <div class="w-1 h-8 bg-slate-300"></div>
+                                <p class="mt-4 text-xs text-slate-500 max-w-[150px]">Cumples, pero no innovas. Solo sobrevives.</p>
+                            </div>
+
+                            <!-- Competente -->
+                            <div class="flex flex-col items-center" style="width: 30%;">
+                                <div class="mb-2 px-3 py-1 bg-cyan-100 rounded text-cyan-800 font-bold text-xs">COMPETENTE (80)</div>
+                                <div class="w-1 h-8 bg-cyan-300"></div>
+                                <p class="mt-4 text-xs text-slate-500 max-w-[150px]">Entiendes el sistema y lo usas a tu favor.</p>
+                            </div>
+
+                            <!-- Hacker -->
+                            <div class="flex flex-col items-center" style="width: 30%;">
+                                <div class="mb-2 px-3 py-1 bg-fuchsia-100 rounded text-fuchsia-800 font-bold text-xs">HACKER (100)</div>
+                                <div class="w-1 h-8 bg-fuchsia-300"></div>
+                                <p class="mt-4 text-xs text-slate-500 max-w-[150px]">Rompes las reglas, propones, lideras y cambias el juego.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-50 border-t border-slate-200 py-8">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="font-mono text-sm text-slate-400">PROTOCOLO FUTURO 4.0 // ADMIN_ACCESS_ONLY</p>
+            <p class="text-xs text-slate-300 mt-2">Simulación Educativa v.2.0.3.0</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA & STATE ---
+        const levelData = {
+            1: {
+                title: "NIVEL 1: LA RED INVISIBLE",
+                subtitle: "El internet está roto: excluye a millones. Tu misión es repararlo.",
+                color: "cyan",
+                boss: "Storytelling de Inclusión",
+                missions: [
+                    { id: "A", title: "Misión A: Desencriptar el Código", desc: "Investigación y Wiki colaborativa sobre accesibilidad y barreras digitales.", icon: "🔓" },
+                    { id: "B", title: "Misión B: Refugios Digitales", desc: "Creación de un sitio web funcional que cumpla estándares WCAG.", icon: "🏗️" },
+                    { id: "C", title: "Misión C: Auditoría de la Matrix", desc: "Diseño de instrumento y evaluación de sitios web reales.", icon: "🕵️" }
+                ]
+            },
+            2: {
+                title: "NIVEL 2: REVOLUCIÓN MÁQUINAS",
+                subtitle: "La historia se repite con IA. ¿Eres el piloto o el pasajero?",
+                color: "fuchsia",
+                boss: "Panel de Expertos",
+                missions: [
+                    { id: "A", title: "Misión A: Rastrear el Origen", desc: "Línea de tiempo física analizando las 4 revoluciones industriales.", icon: "⏳" },
+                    { id: "B", title: "Misión B: Transmitir Señal", desc: "Producción de video viral explicando tecnologías 4.0.", icon: "📡" },
+                    { id: "C", title: "Misión C: Espionaje Global", desc: "Blog de investigación sobre casos de éxito internacional.", icon: "🌍" }
+                ]
+            },
+            3: {
+                title: "NIVEL 3: HACKEANDO LA CIUDAD",
+                subtitle: "Tu ciudad necesita un upgrade. Tú tienes los planos.",
+                color: "emerald",
+                boss: "Proyecto 'Transformando mi Ciudad'",
+                missions: [
+                    { id: "A", title: "Misión A: Traducir Burocracia", desc: "Cómic narrativo explicando servicios digitales de gobierno.", icon: "💬" },
+                    { id: "B", title: "Misión B: Señal Ciudadana", desc: "Diseño y aplicación de encuestas digitales (Data Collection).", icon: "📊" },
+                    { id: "C", title: "Misión C: Visualizar Utopía", desc: "Cartel de gran formato sobre Smart Cities.", icon: "🏙️" }
+                ]
+            }
+        };
+
+        // --- TYPING EFFECT ---
+        const textToType = "Estás a punto de iniciar una simulación de 5 meses...";
+        const typingElement = document.getElementById('typing-text');
+        let charIndex = 0;
+
+        function typeWriter() {
+            if (charIndex < textToType.length) {
+                typingElement.innerHTML += textToType.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeWriter, 50); // Speed of typing
+            } else {
+                typingElement.classList.remove('typing-cursor'); // Stop blinking cursor
+            }
+        }
+
+        // --- CHART INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', function() {
+            // Start Typing Effect
+            setTimeout(typeWriter, 500);
+
+            // Render Chart
+            const ctx = document.getElementById('skillsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Empatía Digital', 'Diseño Universal', 'Adaptabilidad 4.0', 'Investigación', 'Ciudadanía Smart', 'Colaboración'],
+                    datasets: [{
+                        label: 'Nivel Inicial (Tu Estado Actual)',
+                        data: [2, 3, 2, 4, 1, 3],
+                        fill: true,
+                        backgroundColor: 'rgba(148, 163, 184, 0.2)',
+                        borderColor: 'rgb(148, 163, 184)',
+                        pointBackgroundColor: 'rgb(148, 163, 184)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(148, 163, 184)'
+                    }, {
+                        label: 'Objetivo Final (Nivel Hacker)',
+                        data: [10, 10, 10, 10, 10, 10],
+                        fill: true,
+                        backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                        borderColor: 'rgb(6, 182, 212)',
+                        pointBackgroundColor: 'rgb(6, 182, 212)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(6, 182, 212)'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    responsive: true,
+                    elements: {
+                        line: { borderWidth: 3 }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0,0,0,0.1)' },
+                            grid: { color: 'rgba(0,0,0,0.1)' },
+                            pointLabels: {
+                                font: { size: 12, family: "'Inter', sans-serif", weight: 'bold' },
+                                color: '#475569'
+                            },
+                            ticks: { display: false, max: 10 }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom', labels: { font: { family: "'Inter', sans-serif" } } }
+                    }
+                }
+            });
+
+            // Initial Level Render
+            setLevel(1);
+        });
+
+        // --- LEVEL SWITCHING LOGIC ---
+        function setLevel(lvlId) {
+            const container = document.getElementById('level-container');
+            const data = levelData[lvlId];
+            
+            // Update Buttons
+            [1, 2, 3].forEach(id => {
+                const btn = document.getElementById(`btn-lvl-${id}`);
+                if (id === lvlId) {
+                    btn.className = "px-4 py-2 rounded text-sm font-bold transition-all bg-cyan-600 text-white shadow-lg shadow-cyan-500/50 transform scale-105";
+                } else {
+                    btn.className = "px-4 py-2 rounded text-sm font-bold transition-all text-slate-400 hover:text-white hover:bg-slate-700";
+                }
+            });
+
+            // Generate HTML
+            let missionsHTML = '';
+            data.missions.forEach(m => {
+                missionsHTML += `
+                    <div class="bg-slate-800 p-4 rounded-lg border border-slate-700 hover:border-${data.color}-500 transition-colors group">
+                        <div class="flex items-center mb-2">
+                            <span class="text-2xl mr-3 bg-slate-700 w-10 h-10 flex items-center justify-center rounded-full group-hover:bg-${data.color}-900 transition-colors">${m.icon}</span>
+                            <h4 class="font-bold text-slate-200">${m.title}</h4>
+                        </div>
+                        <p class="text-sm text-slate-400 pl-13">${m.desc}</p>
+                    </div>
+                `;
+            });
+
+            const content = `
+                <!-- Info Column -->
+                <div class="lg:col-span-1 bg-slate-800 p-8 rounded-2xl border border-slate-700 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10 text-9xl">LEVEL ${lvlId}</div>
+                    <h3 class="text-2xl font-bold text-${data.color}-400 mb-2 font-mono tracking-wider">${data.title}</h3>
+                    <p class="text-white text-lg mb-6 leading-relaxed">${data.subtitle}</p>
+                    <div class="mt-8 pt-6 border-t border-slate-700">
+                        <div class="text-xs text-slate-400 uppercase tracking-widest mb-1">Boss Final</div>
+                        <div class="text-xl font-bold text-white flex items-center">
+                            <span class="mr-2">☠️</span> ${data.boss}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Missions Grid -->
+                <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4 animate-fade-in">
+                    ${missionsHTML}
+                </div>
+            `;
+
+            container.innerHTML = content;
+            
+            // Add fade animation class
+            container.classList.remove('opacity-0');
+            void container.offsetWidth; // Trigger reflow
+            container.classList.add('opacity-100');
+        }
+
+        // --- SMOOTH SCROLL ---
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+    </script>
+</body>
+</html>
